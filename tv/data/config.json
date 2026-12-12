@@ -1,14 +1,12 @@
 {
  "count": 15,
- "rev": "mxkeblyvjc1z",
+ "rev": "mxkebxuokoxk",
  "screens": {
   "1": {
    "name": "Scherm 1",
    "items": [
-    "261212-eidfuw4j.jpg",
-    "261212-7mtca81t.jpg",
-    "261212-9vt5rue3.png",
-    "261212-2xzf6bvw.jpg"
+    "261212-2xzf6bvw.jpg",
+    "261212-4w2pcosh.mp4"
    ],
    "interval": 8,
    "fit": "contain",
