@@ -1,6 +1,6 @@
 {
  "count": 15,
- "rev": "mxk8oxlxdf0v",
+ "rev": "mxkcwrgj4z5q",
  "screens": {
   "1": {
    "name": "Scherm 1",
@@ -108,7 +108,17 @@
    "bg": "#000000"
   }
  },
- "media": [],
+ "media": [
+  {
+   "file": "261212-eidfuw4j.jpg",
+   "name": "IMG_7290.jpeg",
+   "type": "image",
+   "w": 1920,
+   "h": 2560,
+   "size": 1169267,
+   "added": 1797076434236
+  }
+ ],
  "identify": {
   "1": 1797069350949
  }
