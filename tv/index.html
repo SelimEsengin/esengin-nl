@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TV</title>
+<meta name="robots" content="noindex">
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; color: #fff;
+    font-family: "Helvetica Neue", Arial, sans-serif; }
+  body.playing { cursor: none; }
+  .layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1s ease; }
+  .layer.on { opacity: 1; }
+  .layer img, .layer video { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .msg { position: absolute; top: 50%; left: 0; width: 100%; text-align: center; transform: translateY(-50%);
+    font-size: 3vw; opacity: .55; display: none; }
+  #label { position: absolute; left: 3vw; bottom: 3vw; background: rgba(0,0,0,.65); padding: 1vw 2vw;
+    border-radius: 1vw; font-size: 2.2vw; transition: opacity .8s; opacity: 0; pointer-events: none; }
+  #label.show { opacity: 1; }
+  #start { position: absolute; right: 3vw; top: 3vw; background: rgba(0,0,0,.7); padding: 1vw 2vw; border-radius: 1vw;
+    font-size: 1.8vw; transition: opacity .8s; }
+  #start.hide { opacity: 0; pointer-events: none; }
+  #ident { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #e5322d; display: none;
+    text-align: center; z-index: 10; }
+  #ident b { display: block; font-size: 45vh; line-height: 1; margin-top: 15vh; }
+  #ident span { display: block; font-size: 6vh; margin-top: 3vh; }
+  #dot { position: absolute; right: 1vw; bottom: 1vw; width: 1vw; height: 1vw; border-radius: 50%;
+    background: #e5322d; display: none; opacity: .8; }
+  /* Schermkiezer */
+  #picker { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #111;
+    text-align: center; overflow: auto; }
+  #picker h1 { font-weight: 400; font-size: 3.2vw; margin: 4vw 0 2vw; }
+  #picker .grid { display: flex; flex-wrap: wrap; justify-content: center; width: 80vw; margin: 0 auto; }
+  #picker button { width: 14vw; height: 9vw; margin: .8vw; font-size: 2vw; background: #2a2a2a; color: #fff;
+    border: .3vw solid transparent; border-radius: 1vw; cursor: pointer; }
+  #picker button small { display: block; font-size: 1.1vw; opacity: .7; margin-top: .4vw; overflow: hidden;
+    white-space: nowrap; text-overflow: ellipsis; padding: 0 .5vw; }
+  #picker button:focus, #picker button:hover { border-color: #4da3ff; background: #1d3b5c; outline: none; }
+</style>
+</head>
+<body>
+<div class="layer" id="L0"></div>
+<div class="layer" id="L1"></div>
+<div class="msg" id="empty"></div>
+<div id="label"></div>
+<div id="start">Druk op <b>OK</b> voor volledig scherm</div>
+<div id="ident"><b></b><span></span></div>
+<div id="dot" title="Geen verbinding"></div>
+<div id="picker"><h1>Welk scherm is dit?</h1><div class="grid"></div></div>
+
+<script>
+(function () {
+  'use strict';
+  var CONFIG = 'data/config.json';
+  var POLL_MS = 15000;
+  var RELOAD_MS = 6 * 60 * 60 * 1000; // elke 6 uur verversen (geheugen)
+  var startedAt = Date.now();
+
+  function $(id) { return document.getElementById(id); }
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+
+  function get(url, ok, fail) {
+    var x = new XMLHttpRequest();
+    x.open('GET', url, true);
+    x.timeout = 15000;
+    x.onload = function () {
+      var d = null;
+      try { d = JSON.parse(x.responseText); } catch (e) {}
+      if (x.status >= 200 && x.status < 300 && d) ok(d); else fail(d);
+    };
+    x.onerror = x.ontimeout = function () { fail(null); };
+    x.send();
+  }
+
+  // ---------- Welk scherm? ----------
+  var q = location.search.replace(/^\?/, '');
+  var m = q.match(/(?:^|&)(?:tv|id|scherm)=(\d+)/) || q.match(/^(\d+)/) || location.hash.match(/(\d+)/);
+  var id = m ? m[1] : null;
+
+  if (!id && q !== 'kies') {
+    var saved = store('tv_id');
+    if (saved) { location.replace(location.pathname + '?' + saved); return; }
+  }
+  if (!id) { showPicker(); return; }
+  store('tv_id', id);
+
+  function showPicker() {
+    var p = $('picker'), grid = p.querySelector('.grid');
+    p.style.display = 'block';
+    $('start').style.display = 'none';
+    get(CONFIG + '?_=' + Date.now(), function (d) {
+      var n = d.count || 15;
+      for (var i = 1; i <= n; i++) {
+        var sc = (d.screens || {})[i] || {};
+        var b = document.createElement('button');
+        b.innerHTML = i + '<small></small>';
+        b.querySelector('small').textContent = sc.name || ('Scherm ' + i);
+        b.setAttribute('data-id', i);
+        b.onclick = function () { location.href = location.pathname + '?' + this.getAttribute('data-id'); };
+        grid.appendChild(b);
+      }
+      var bs = grid.querySelectorAll('button');
+      if (bs.length) bs[0].focus();
+      document.addEventListener('keydown', function (e) {
+        var list = grid.querySelectorAll('button'), cur = -1;
+        for (var j = 0; j < list.length; j++) if (list[j] === document.activeElement) cur = j;
+        if (cur < 0) { list[0].focus(); return; }
+        var cols = Math.max(1, Math.round(grid.offsetWidth / list[0].offsetWidth) - 0);
+        var step = { 37: -1, 39: 1, 38: -cols, 40: cols }[e.keyCode];
+        if (step) { var n = Math.max(0, Math.min(list.length - 1, cur + step)); list[n].focus(); e.preventDefault(); }
+      });
+    }, function () {
+      grid.innerHTML = '<p style="font-size:2vw">Kan de lijst niet laden. Controleer de internetverbinding.</p>';
+      setTimeout(function () { location.reload(); }, 15000);
+    });
+  }
+
+  // ---------- Afspelen ----------
+  var layers = [$('L0'), $('L1')], cur = 0;
+  var cfg = null, rev = '', idx = -1, timer = null, gen = 0, fails = 0, lastIdent = 0, labelTimer = null;
+
+  function showLabel(text, ms) {
+    var l = $('label');
+    l.textContent = text;
+    l.className = 'show';
+    clearTimeout(labelTimer);
+    labelTimer = setTimeout(function () { l.className = ''; }, ms || 8000);
+  }
+
+  function apply(c) {
+    var first = !cfg;
+    cfg = c; rev = c.rev;
+    document.body.style.background = c.bg || '#000';
+    document.title = 'TV ' + c.id + ' – ' + c.name;
+    if (first) showLabel('Scherm ' + c.id + ' · ' + c.name, 10000);
+    restart();
+  }
+
+  function restart() {
+    clearTimeout(timer);
+    gen++;
+    var e = $('empty');
+    if (!cfg.items.length) {
+      clearLayers();
+      e.textContent = 'Scherm ' + cfg.id + ' · nog geen inhoud';
+      e.style.display = 'block';
+      return;
+    }
+    e.style.display = 'none';
+    // Zelfde enkele afbeelding? Alleen weergave bijwerken, geen flits.
+    var el = layers[cur].firstChild;
+    if (cfg.items.length === 1 && el && el.getAttribute('data-url') === cfg.items[0].url) {
+      el.style.objectFit = cfg.fit;
+      idx = 0;
+      if (el.tagName === 'VIDEO') { el.loop = true; if (el.paused) tryPlay(el); }
+      return;
+    }
+    idx = -1;
+    next();
+  }
+
+  function clearLayers() {
+    for (var i = 0; i < 2; i++) { stopVideos(layers[i]); layers[i].innerHTML = ''; layers[i].className = 'layer'; }
+  }
+
+  function stopVideos(layer) {
+    var v = layer.querySelector('video');
+    if (v) { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} }
+  }
+
+  function tryPlay(v) {
+    try { var p = v.play(); if (p && p['catch']) p['catch'](function () {}); } catch (e) {}
+  }
+
+  function next() {
+    clearTimeout(timer);
+    if (!cfg || !cfg.items.length) return;
+    var myGen = ++gen;
+    var single = cfg.items.length === 1;
+    idx = (idx + 1) % cfg.items.length;
+    var item = cfg.items[idx];
+    var isVideo = item.type === 'video';
+    var el = document.createElement(isVideo ? 'video' : 'img');
+    el.setAttribute('data-url', item.url);
+    el.style.objectFit = cfg.fit;
+    var shown = false;
+
+    function show() {
+      if (shown || myGen !== gen) return;
+      shown = true;
+      clearTimeout(loadTimeout);
+      var target = layers[1 - cur], old = layers[cur];
+      stopVideos(target);
+      target.innerHTML = '';
+      target.appendChild(el);
+      target.className = 'layer on';
+      old.className = 'layer';
+      cur = 1 - cur;
+      setTimeout(function () { if (layers[cur] !== old) { stopVideos(old); old.innerHTML = ''; } }, 1300);
+      if (isVideo) {
+        tryPlay(el);
+        if (single) el.loop = true;
+        else { el.onended = function () { if (myGen === gen) next(); }; timer = setTimeout(next, 15 * 60 * 1000); }
+      } else if (!single) {
+        timer = setTimeout(next, Math.max(2, cfg.interval) * 1000);
+      }
+    }
+    function skip() {
+      if (myGen !== gen || shown) return;
+      shown = true;
+      timer = setTimeout(single ? restart : next, single ? 15000 : 1500);
+    }
+    var loadTimeout = setTimeout(skip, 30000);
+
+    if (isVideo) {
+      el.muted = true;
+      el.autoplay = true;
+      el.setAttribute('muted', '');
+      el.setAttribute('playsinline', '');
+      el.preload = 'auto';
+      el.oncanplay = show;
+      el.onerror = skip;
+      el.src = item.url;
+      try { el.load(); } catch (e) {}
+    } else {
+      el.onload = show;
+      el.onerror = skip;
+      el.src = item.url;
+    }
+  }
+
+  // Maak de inhoud voor dit ene scherm uit de centrale config
+  function screenOf(all) {
+    var n = all.count || 15;
+    if (+id < 1 || +id > n) return { error: 'Scherm ' + id + ' bestaat niet (1 t/m ' + n + ')' };
+    var sc = (all.screens || {})[id] || {};
+    var map = {}, media = all.media || [], items = [], i;
+    for (i = 0; i < media.length; i++) map[media[i].file] = media[i];
+    var list = sc.items || [];
+    for (i = 0; i < list.length; i++) {
+      if (map[list[i]]) items.push({ url: 'media/' + encodeURIComponent(list[i]), type: map[list[i]].type });
+    }
+    var c = { id: +id, name: sc.name || ('Scherm ' + id), items: items, interval: sc.interval || 8,
+      fit: sc.fit === 'cover' ? 'cover' : 'contain', bg: sc.bg || '#000000' };
+    c.rev = JSON.stringify(c);
+    return c;
+  }
+
+  function handleIdent(all) {
+    var ts = +((all.identify || {})[id] || 0);
+    if (!lastIdent) lastIdent = +(store('tv_ident_' + id) || 0);
+    if (!ts || ts <= lastIdent) return;
+    lastIdent = ts;
+    store('tv_ident_' + id, String(ts));
+    if (Math.abs(Date.now() - ts) > 5 * 60 * 1000) return; // te oud
+    var box = $('ident');
+    box.querySelector('b').textContent = id;
+    box.querySelector('span').textContent = cfg ? cfg.name : '';
+    box.style.display = 'block';
+    setTimeout(function () { box.style.display = 'none'; }, 10000);
+  }
+
+  function poll() {
+    get(CONFIG + '?_=' + Date.now(), function (all) {
+      fails = 0;
+      $('dot').style.display = 'none';
+      var d = screenOf(all);
+      if (d.error) {
+        if (!cfg) { $('empty').textContent = d.error; $('empty').style.display = 'block'; }
+      } else if (d.rev !== rev) { apply(d); store('tv_cfg_' + id, JSON.stringify(d)); }
+      handleIdent(all);
+      if (Date.now() - startedAt > RELOAD_MS) { location.reload(); return; }
+      setTimeout(poll, POLL_MS);
+    }, function () {
+      fails++;
+      if (fails >= 3) $('dot').style.display = 'block';
+      setTimeout(poll, POLL_MS);
+    });
+  }
+
+  // Volledig scherm met OK / klik
+  function fullscreen() {
+    var de = document.documentElement;
+    var fn = de.requestFullscreen || de.webkitRequestFullscreen || de.webkitRequestFullScreen || de.msRequestFullscreen;
+    if (fn) { try { var r = fn.call(de); if (r && r['catch']) r['catch'](function () {}); } catch (e) {} }
+    $('start').className = 'hide';
+    document.body.className = 'playing';
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.keyCode === 13) { fullscreen(); }
+    else if (e.keyCode === 73) { showLabel('Scherm ' + id + (cfg ? ' · ' + cfg.name : ''), 6000); } // "i"
+  });
+  document.addEventListener('click', fullscreen);
+  setTimeout(function () { $('start').className = 'hide'; document.body.className = 'playing'; }, 20000);
+
+  // Start: eerst laatst bekende inhoud (werkt ook zonder internet), dan live ophalen
+  var cached = store('tv_cfg_' + id);
+  if (cached) { try { apply(JSON.parse(cached)); } catch (e) {} }
+  poll();
+})();
+</script>
+</body>
+</html>

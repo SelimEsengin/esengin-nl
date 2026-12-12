@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#111318">
+<title>TV-beheer</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#16181d;--mute:#6b7280;--line:#e5e7eb;--acc:#2563eb;--acc2:#dbeafe;--ok:#16a34a;--bad:#dc2626;--r:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:#111318;color:#fff;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));display:flex;align-items:center;gap:12px}
+header h1{font-size:17px;margin:0;flex:1;font-weight:600}
+header a{color:#cbd5e1;text-decoration:none;font-size:14px}
+main{max-width:1200px;margin:0 auto;padding:16px 14px 110px}
+h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:22px 4px 10px;display:flex;align-items:center;gap:10px}
+h2 .sp{flex:1}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;font-size:14px;font-weight:500;white-space:nowrap}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.dan{color:var(--bad)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.btn:disabled{opacity:.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{background:var(--card);border:2px solid transparent;border-radius:var(--r);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.card.sel{border-color:var(--acc)}
+.prev{position:relative;aspect-ratio:16/9;background:#000;display:flex;overflow:hidden}
+.prev img,.prev video{width:100%;height:100%;object-fit:contain;flex:1 1 0;min-width:0}
+.prev .more{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.7);color:#fff;font-size:12px;padding:2px 8px;border-radius:20px}
+.prev .none{margin:auto;color:#9ca3af;font-size:13px}
+.prev .num{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.7);color:#fff;font-weight:700;font-size:13px;min-width:26px;text-align:center;padding:2px 7px;border-radius:8px}
+.prev label.chk{position:absolute;right:6px;top:6px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.9);border-radius:9px}
+.prev label.chk input{width:20px;height:20px;margin:0;accent-color:var(--acc)}
+.body{padding:10px 12px 12px}
+.name{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{color:var(--mute);font-size:13px;margin:2px 0 10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;background:#cbd5e1;display:inline-block}
+.dot.on{background:var(--ok);box-shadow:0 0 0 3px #dcfce7}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.media{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.tile{background:#fff;border-radius:12px;overflow:hidden;border:1px solid var(--line);position:relative}
+.tile .th{aspect-ratio:16/10;background:#111 center/contain no-repeat;display:flex}
+.tile .th video,.tile .th img{width:100%;height:100%;object-fit:contain}
+.tile .cap{padding:6px 8px;font-size:12px}
+.tile .cap div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .cap small{color:var(--mute)}
+.tile .del{position:absolute;right:6px;top:6px;border:0;background:rgba(255,255,255,.92);color:var(--bad);border-radius:8px;width:30px;height:30px;font-size:16px;line-height:1}
+.tag{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.7);color:#fff;font-size:11px;padding:1px 6px;border-radius:6px}
+.drop{border:2px dashed #cbd5e1;border-radius:var(--r);padding:16px;text-align:center;color:var(--mute);margin-bottom:12px;background:#fff}
+.drop.over{border-color:var(--acc);background:var(--acc2)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#111318;color:#fff;padding:12px 16px;padding-bottom:max(12px,env(safe-area-inset-bottom));display:none;align-items:center;gap:10px}
+.bar.show{display:flex}
+.bar span{flex:1}
+.bar .btn{border-color:#374151;background:#1f2937;color:#fff}
+.bar .btn.pri{background:var(--acc);border-color:var(--acc)}
+/* Editor */
+.ov{position:fixed;inset:0;background:rgba(15,17,21,.55);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.ov.show{display:flex}
+.sheet{background:#fff;width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom))}
+@media(min-width:800px){.ov{align-items:center}.sheet{border-radius:18px}}
+.sheet h3{margin:0 0 4px;font-size:18px}
+.sheet .sub{color:var(--mute);font-size:13px;margin-bottom:12px}
+.f{margin:12px 0}
+.f > label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.f input[type=text],.f input[type=number]{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px}
+.seg{display:flex;background:#f1f5f9;border-radius:10px;padding:3px}
+.seg button{flex:1;border:0;background:transparent;padding:8px;border-radius:8px;font-size:14px}
+.seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
+.sel-list{display:flex;flex-direction:column;gap:6px}
+.sel-item{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px}
+.sel-item .t{width:72px;aspect-ratio:16/10;background:#111;border-radius:6px;overflow:hidden;flex:none}
+.sel-item .t img,.sel-item .t video{width:100%;height:100%;object-fit:contain}
+.sel-item .n{flex:1;min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sel-item button{border:1px solid var(--line);background:#fff;border-radius:8px;width:34px;height:34px;font-size:15px}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;max-height:300px;overflow:auto;padding:2px}
+.pick button{border:2px solid transparent;padding:0;border-radius:10px;overflow:hidden;background:#111;aspect-ratio:16/10;position:relative}
+.pick button img,.pick button video{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.pick button .c{position:absolute;right:4px;top:4px;background:var(--acc);color:#fff;font-size:11px;border-radius:10px;padding:0 6px;display:none}
+.pick button.in{border-color:var(--acc)}
+.pick button.in .c{display:block}
+.empty{color:var(--mute);font-size:13px;padding:8px 0}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;position:sticky;bottom:-16px;background:#fff;padding:12px 0 4px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:#111318;color:#fff;padding:10px 16px;border-radius:12px;z-index:30;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw}
+.toast.show{opacity:1}
+.toast.err{background:var(--bad)}
+.warn{background:#fef3c7;border:1px solid #fde68a;padding:10px 12px;border-radius:12px;font-size:14px;margin-bottom:12px}
+.login{max-width:360px;margin:12vh auto;background:#fff;padding:24px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.login h1{margin:0 0 16px;font-size:20px}
+.login input{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16px;margin-bottom:12px}
+.login .btn{width:100%;padding:12px}
+.login .e{color:var(--bad);font-size:14px;margin-bottom:10px}
+.link{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--mute)}
+.hint{font-size:12px;color:var(--mute);margin-top:4px}
+.live{display:none;border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:6px;align-items:center;gap:10px}
+.live.busy{display:flex;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af}
+.live.ok{display:flex;background:#f0fdf4;border:1px solid #bbf7d0;color:#166534}
+.spin{width:14px;height:14px;border:2px solid #93c5fd;border-top-color:#1d4ed8;border-radius:50%;animation:sp 1s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+body.busy{cursor:progress}
+.login a{color:var(--acc)}
+</style>
+</head>
+<body>
+<div id="login" class="login" style="display:none">
+  <h1>📺 TV-beheer</h1>
+  <p style="font-size:14px;color:var(--mute);margin-top:0">Log in met een GitHub-sleutel (token). Die blijft alleen op dit apparaat.</p>
+  <div class="e" id="loginErr"></div>
+  <input type="password" id="tokenIn" placeholder="github_pat_…" autocomplete="off" spellcheck="false">
+  <button class="btn pri" id="loginBtn">Inloggen</button>
+  <details style="margin-top:16px;font-size:14px">
+    <summary style="cursor:pointer;font-weight:600">Hoe maak ik een token? (eenmalig, 2 min)</summary>
+    <ol style="padding-left:18px;line-height:1.6">
+      <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a></li>
+      <li>Naam: <i>TV-beheer</i>. Vervaldatum: na de beurs.</li>
+      <li><b>Repository access</b> → <i>Only select repositories</i> → <b>esengin-nl</b></li>
+      <li><b>Permissions</b> → <b>Contents</b> → <i>Read and write</i></li>
+      <li><b>Generate token</b>, kopieer en plak hierboven.</li>
+    </ol>
+  </details>
+</div>
+
+<div id="app" style="display:none">
+<header><h1>📺 TV-beheer</h1><a href="index.html?kies" target="_blank">Schermkiezer</a><a href="#" id="logout">Uitloggen</a></header>
+<main>
+  <div id="live" class="live"></div>
+  <h2>Schermen <span class="sp"></span><button class="btn sm" id="selAll">Alles selecteren</button></h2>
+  <div class="grid" id="screens"></div>
+
+  <h2>Mediabibliotheek <span class="sp"></span><button class="btn sm pri" id="upBtn">+ Uploaden</button></h2>
+  <div class="drop" id="drop">Sleep foto's of video's hierheen, of tik op <b>+ Uploaden</b>.<br><small>JPG, PNG, WEBP, GIF, MP4. Grote foto's worden automatisch verkleind. Alles wat je uploadt is openbaar (net als de rest van je site).</small><div id="upStatus"></div></div>
+  <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" multiple hidden>
+  <div class="media" id="media"></div>
+</main>
+
+<div class="bar" id="bar"><span id="barTxt"></span><button class="btn" id="barClear">Wissen</button><button class="btn pri" id="barEdit">Inhoud instellen</button></div>
+
+<div class="ov" id="ov"><div class="sheet">
+  <h3 id="edTitle"></h3><div class="sub" id="edSub"></div>
+  <div class="f" id="edNameF"><label>Naam (bijv. kraamnummer of bedrijf)</label><input type="text" id="edName" maxlength="60"></div>
+  <div class="f"><label>Wat staat er op het scherm (in volgorde)</label><div class="sel-list" id="edList"></div></div>
+  <div class="f"><label>Toevoegen uit bibliotheek — tik om toe te voegen</label><div class="pick" id="edPick"></div></div>
+  <div class="f" id="edIntF"><label>Seconden per dia</label><input type="number" id="edInt" min="2" max="3600" inputmode="numeric"><div class="hint">Video's spelen altijd helemaal af.</div></div>
+  <div class="f"><label>Weergave</label><div class="seg" id="edFit"><button data-v="contain">Passend</button><button data-v="cover">Vullend</button></div><div class="hint">Passend: hele afbeelding zichtbaar (aanbevolen voor logo's). Vullend: vult het scherm, randen vallen weg.</div></div>
+  <div class="f"><label>Achtergrondkleur</label><div class="row"><input type="color" id="edBg" style="width:56px;height:40px;border:1px solid var(--line);border-radius:10px;padding:2px"><button class="btn sm" data-bg="#000000">Zwart</button><button class="btn sm" data-bg="#ffffff">Wit</button></div></div>
+  <div class="actions"><button class="btn dan" id="edClear">Leegmaken</button><span style="flex:1"></span><button class="btn" id="edCancel">Annuleren</button><button class="btn pri" id="edSave">Opslaan</button></div>
+</div></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== Instellingen =====
+const OWNER = 'SelimEsengin', REPO = 'esengin-nl', BRANCH = 'main', DIR = 'tv';
+const CONFIG_PATH = DIR + '/data/config.json';
+const MAX_MB = 50;
+// ========================
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RAW = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${DIR}/media/`;
+const SITE = location.origin + location.pathname.replace(/[^/]*$/, '');
+let TOKEN = localStorage.getItem('tv_gh_token') || '';
+let C = null, selected = new Set(), ed = null, busy = false, pendingRev = null;
+const localPreview = {};
+
+function toast(msg, err) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'toast show' + (err ? ' err' : '');
+  clearTimeout(t._t); t._t = setTimeout(() => t.className = 'toast', err ? 6000 : 2600);
+}
+
+// ---------- GitHub API ----------
+async function gh(path, opts = {}) {
+  const r = await fetch('https://api.github.com/repos/' + OWNER + '/' + REPO + path, {
+    ...opts, cache: 'no-store',
+    headers: {'Authorization': 'Bearer ' + TOKEN, 'Accept': 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28', ...(opts.body ? {'Content-Type': 'application/json'} : {})},
+  });
+  if (r.status === 401) { logout('Token ongeldig of verlopen. Log opnieuw in.'); throw new Error('Niet ingelogd'); }
+  const j = r.status === 204 ? {} : await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(j.message || ('GitHub-fout ' + r.status)); e.status = r.status; throw e; }
+  return j;
+}
+const b64ToUtf8 = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g, '')), c => c.charCodeAt(0)));
+
+function normalize(c) {
+  c = c || {};
+  c.count = c.count || 15; c.screens = c.screens || {}; c.media = c.media || []; c.identify = c.identify || {};
+  for (let i = 1; i <= c.count; i++) {
+    c.screens[i] = Object.assign({name: 'Scherm ' + i, items: [], interval: 8, fit: 'contain', bg: '#000000'}, c.screens[i] || {});
+  }
+  return c;
+}
+async function fetchState() {
+  const ref = await gh('/git/ref/heads/' + BRANCH);
+  const sha = ref.object.sha;
+  let cfg;
+  try {
+    const f = await gh('/contents/' + CONFIG_PATH + '?ref=' + sha);
+    cfg = JSON.parse(b64ToUtf8(f.content));
+  } catch (e) { if (e.status !== 404) throw e; cfg = {}; }
+  return {sha, cfg: normalize(cfg)};
+}
+
+// Eén commit met config-wijziging + eventuele nieuwe/te verwijderen bestanden
+async function commit(message, mutate, newBlobs = [], deletePaths = []) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const {sha, cfg} = await fetchState();
+    mutate(cfg);
+    cfg.rev = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const cfgBlob = await gh('/git/blobs', {method: 'POST', body: JSON.stringify({content: JSON.stringify(cfg, null, 1), encoding: 'utf-8'})});
+    const base = await gh('/git/commits/' + sha);
+    const tree = [{path: CONFIG_PATH, mode: '100644', type: 'blob', sha: cfgBlob.sha},
+      ...newBlobs.map(b => ({path: b.path, mode: '100644', type: 'blob', sha: b.sha})),
+      ...deletePaths.map(p => ({path: p, mode: '100644', type: 'blob', sha: null}))];
+    const t = await gh('/git/trees', {method: 'POST', body: JSON.stringify({base_tree: base.tree.sha, tree})});
+    const c = await gh('/git/commits', {method: 'POST', body: JSON.stringify({message: 'TV: ' + message, tree: t.sha, parents: [sha]})});
+    try {
+      await gh('/git/refs/heads/' + BRANCH, {method: 'PATCH', body: JSON.stringify({sha: c.sha, force: false})});
+      C = cfg; pendingRev = cfg.rev; watchLive();
+      return cfg;
+    } catch (e) { if (e.status !== 422 || attempt === 2) throw e; }
+  }
+}
+
+// ---------- Live-status: staat de nieuwe versie al op de site? ----------
+let liveTimer = null;
+function watchLive() {
+  clearTimeout(liveTimer);
+  const el = $('#live');
+  const t0 = Date.now();
+  const tick = async () => {
+    try {
+      const r = await fetch(SITE + 'data/config.json?_=' + Date.now(), {cache: 'no-store'});
+      const j = await r.json();
+      if (j.rev === pendingRev) {
+        el.className = 'live ok'; el.innerHTML = '✓ Live — de tv\'s tonen de nieuwe inhoud binnen 15 seconden';
+        pendingRev = null; liveTimer = setTimeout(() => el.className = 'live', 8000); return;
+      }
+    } catch {}
+    const s = Math.round((Date.now() - t0) / 1000);
+    el.className = 'live busy';
+    el.innerHTML = `<span class="spin"></span> Publiceren op esengin.nl… (${s}s — duurt meestal ½–2 min)`;
+    if (s > 600) { el.innerHTML = 'Publiceren duurt erg lang. Kijk bij GitHub → Actions of er iets misging.'; return; }
+    liveTimer = setTimeout(tick, 5000);
+  };
+  tick();
+}
+
+// ---------- Login ----------
+async function login(token) {
+  TOKEN = token.trim();
+  $('#loginErr').textContent = '';
+  try {
+    const repo = await gh('');
+    if (!repo.permissions || !repo.permissions.push) throw new Error('Deze token mag niet schrijven. Zet Contents op "Read and write".');
+    localStorage.setItem('tv_gh_token', TOKEN);
+    $('#login').style.display = 'none'; $('#app').style.display = '';
+    await load();
+  } catch (e) {
+    if (e.message !== 'Niet ingelogd') showLogin(e.message);
+  }
+}
+function showLogin(err) { $('#app').style.display = 'none'; $('#login').style.display = ''; $('#loginErr').textContent = err || ''; }
+function logout(msg) { localStorage.removeItem('tv_gh_token'); TOKEN = ''; showLogin(msg); }
+$('#loginBtn').onclick = () => login($('#tokenIn').value);
+$('#tokenIn').onkeydown = e => { if (e.key === 'Enter') login(e.target.value); };
+$('#logout').onclick = e => { e.preventDefault(); if (confirm('Uitloggen? De token wordt van dit apparaat verwijderd.')) logout(); };
+
+// ---------- Weergave ----------
+async function load() {
+  let n;
+  try { n = (await fetchState()).cfg; } catch (e) { toast(e.message, true); return; }
+  if (C && C.rev && n.rev === C.rev) return;
+  C = n; renderScreens(); renderMedia();
+}
+const mediaMap = () => Object.fromEntries(C.media.map(m => [m.file, m]));
+function thumb(m) {
+  if (!m) return '';
+  const src = localPreview[m.file] || ('media/' + encodeURIComponent(m.file));
+  const fb = `this.onerror=null;this.src='${RAW + encodeURIComponent(m.file)}'`;
+  return m.type === 'video'
+    ? `<video src="${esc(src)}#t=0.5" muted preload="metadata" playsinline onerror="${fb}"></video>`
+    : `<img src="${esc(src)}" loading="lazy" alt="" onerror="${fb}">`;
+}
+function describe(sc) {
+  const n = sc.items.length;
+  if (!n) return 'Leeg';
+  if (n === 1) return mediaMap()[sc.items[0]]?.type === 'video' ? '1 video (herhaalt)' : '1 afbeelding';
+  return `Diavoorstelling · ${n} items · ${sc.interval}s`;
+}
+const ids = () => Array.from({length: C.count}, (_, i) => i + 1);
+
+function renderScreens() {
+  const map = mediaMap();
+  $('#screens').innerHTML = ids().map(id => {
+    const sc = C.screens[id];
+    const shown = sc.items.slice(0, 3).map(f => thumb(map[f])).join('');
+    const more = sc.items.length > 3 ? `<span class="more">+${sc.items.length - 3}</span>` : '';
+    return `<div class="card ${selected.has(id) ? 'sel' : ''}">
+      <div class="prev" style="background:${esc(sc.bg)}">${shown || '<span class="none">Geen inhoud</span>'}${more}
+        <span class="num">${id}</span><label class="chk"><input type="checkbox" data-sel="${id}" ${selected.has(id) ? 'checked' : ''}></label></div>
+      <div class="body"><div class="name">${esc(sc.name)}</div>
+        <div class="meta">${describe(sc)}</div>
+        <div class="row"><button class="btn sm pri" data-edit="${id}">Bewerken</button>
+          <button class="btn sm" data-ident="${id}" title="Toon het nummer groot op deze tv">Identificeer</button>
+          <button class="btn sm" data-link="${id}">Link</button></div>
+        <div class="link">${esc(SITE.replace(/^https?:\/\//, ''))}?${id}</div></div></div>`;
+  }).join('');
+  updateBar();
+}
+function renderMedia() {
+  const usage = {};
+  ids().forEach(id => new Set(C.screens[id].items).forEach(f => usage[f] = (usage[f] || 0) + 1));
+  const list = [...C.media].reverse();
+  $('#media').innerHTML = list.length ? list.map(m => `<div class="tile">
+    <div class="th">${thumb(m)}</div>${m.type === 'video' ? '<span class="tag">video</span>' : ''}
+    <button class="del" data-del="${esc(m.file)}" title="Verwijderen">✕</button>
+    <div class="cap"><div>${esc(m.name)}</div><small>${usage[m.file] ? 'Op ' + usage[m.file] + ' scherm' + (usage[m.file] > 1 ? 'en' : '') : 'Niet in gebruik'}</small></div></div>`).join('')
+    : '<div class="empty">Nog geen bestanden. Upload eerst je logo\'s en foto\'s.</div>';
+}
+function updateBar() {
+  $('#bar').classList.toggle('show', selected.size > 0);
+  $('#barTxt').textContent = selected.size + ' scherm' + (selected.size === 1 ? '' : 'en') + ' geselecteerd';
+  $('#selAll').textContent = selected.size === C.count ? 'Niets selecteren' : 'Alles selecteren';
+}
+
+async function guarded(label, fn) {
+  if (busy) { toast('Even wachten, er wordt nog opgeslagen…'); return; }
+  busy = true; document.body.classList.add('busy');
+  try { await fn(); } catch (e) { toast(label + ' mislukt: ' + e.message, true); }
+  busy = false; document.body.classList.remove('busy');
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-edit],[data-ident],[data-link],[data-del],[data-sel]');
+  if (!t || !C) return;
+  if (t.dataset.sel) {
+    const id = +t.dataset.sel; t.checked ? selected.add(id) : selected.delete(id);
+    t.closest('.card').classList.toggle('sel', t.checked); updateBar(); return;
+  }
+  if (t.dataset.edit) openEditor([+t.dataset.edit]);
+  if (t.dataset.ident) guarded('Identificeren', async () => {
+    const id = t.dataset.ident;
+    await commit('identificeer scherm ' + id, c => { c.identify = {[id]: Date.now()}; });
+    toast('Scherm ' + id + ' toont zijn nummer zodra het live staat');
+  });
+  if (t.dataset.link) {
+    const url = SITE + '?' + t.dataset.link;
+    navigator.clipboard.writeText(url).then(() => toast('Link gekopieerd: ' + url), () => prompt('Link voor deze tv:', url));
+  }
+  if (t.dataset.del) {
+    const m = C.media.find(x => x.file === t.dataset.del);
+    if (!confirm(`"${m.name}" verwijderen?\nAls het op een scherm staat, verdwijnt het daar ook.`)) return;
+    guarded('Verwijderen', async () => {
+      await commit('verwijder ' + m.name, c => {
+        c.media = c.media.filter(x => x.file !== m.file);
+        Object.values(c.screens).forEach(sc => sc.items = sc.items.filter(f => f !== m.file));
+      }, [], [DIR + '/media/' + m.file]);
+      toast('Verwijderd'); renderScreens(); renderMedia();
+    });
+  }
+});
+$('#selAll').onclick = () => { if (selected.size === C.count) selected.clear(); else ids().forEach(i => selected.add(i)); renderScreens(); };
+$('#barClear').onclick = () => { selected.clear(); renderScreens(); };
+$('#barEdit').onclick = () => openEditor([...selected].sort((a, b) => a - b));
+
+// ---------- Editor ----------
+function openEditor(list) {
+  const first = C.screens[list[0]];
+  ed = {ids: list, items: [...first.items], interval: first.interval, fit: first.fit, bg: first.bg};
+  const multi = list.length > 1;
+  $('#edTitle').textContent = multi ? list.length + ' schermen tegelijk' : 'Scherm ' + list[0];
+  $('#edSub').textContent = multi ? 'Wordt toegepast op: ' + list.join(', ') + '. Begint met de inhoud van scherm ' + list[0] + '.' : SITE.replace(/^https?:\/\//, '') + '?' + list[0];
+  $('#edNameF').style.display = multi ? 'none' : '';
+  $('#edName').value = first.name;
+  $('#edInt').value = ed.interval; $('#edBg').value = ed.bg;
+  renderEditor();
+  $('#ov').classList.add('show'); document.body.style.overflow = 'hidden';
+}
+function closeEditor() { ed = null; $('#ov').classList.remove('show'); document.body.style.overflow = ''; }
+function renderEditor() {
+  const map = mediaMap();
+  $('#edList').innerHTML = ed.items.length ? ed.items.map((f, i) => `<div class="sel-item"><div class="t">${thumb(map[f])}</div>
+    <div class="n">${i + 1}. ${esc(map[f]?.name || f)}</div>
+    <button data-mv="${i}" data-d="-1" ${i === 0 ? 'disabled' : ''}>↑</button><button data-mv="${i}" data-d="1" ${i === ed.items.length - 1 ? 'disabled' : ''}>↓</button>
+    <button data-rm="${i}">✕</button></div>`).join('') : '<div class="empty">Leeg — het scherm blijft zwart. Tik hieronder op een logo of foto.</div>';
+  $('#edPick').innerHTML = C.media.length ? [...C.media].reverse().map(m => {
+    const c = ed.items.filter(f => f === m.file).length;
+    return `<button class="${c ? 'in' : ''}" data-add="${esc(m.file)}" title="${esc(m.name)}">${thumb(m)}<span class="c">${c}×</span></button>`;
+  }).join('') : '<div class="empty">Upload eerst bestanden in de mediabibliotheek.</div>';
+  $('#edIntF').style.display = ed.items.length > 1 ? '' : 'none';
+  document.querySelectorAll('#edFit button').forEach(b => b.classList.toggle('on', b.dataset.v === ed.fit));
+}
+$('#ov').addEventListener('click', e => {
+  if (e.target === $('#ov')) return closeEditor();
+  const t = e.target.closest('[data-add],[data-rm],[data-mv],[data-v],[data-bg]');
+  if (!t) return;
+  if (t.dataset.add) ed.items.push(t.dataset.add);
+  if (t.dataset.rm) ed.items.splice(+t.dataset.rm, 1);
+  if (t.dataset.mv) { const i = +t.dataset.mv, j = i + +t.dataset.d; [ed.items[i], ed.items[j]] = [ed.items[j], ed.items[i]]; }
+  if (t.dataset.v) ed.fit = t.dataset.v;
+  if (t.dataset.bg) { ed.bg = t.dataset.bg; $('#edBg').value = ed.bg; }
+  renderEditor();
+});
+$('#edBg').oninput = e => ed.bg = e.target.value;
+$('#edCancel').onclick = closeEditor;
+$('#edClear').onclick = () => { ed.items = []; renderEditor(); };
+$('#edSave').onclick = () => guarded('Opslaan', async () => {
+  const d = {...ed, name: $('#edName').value.trim().slice(0, 60), interval: Math.max(2, Math.min(3600, +$('#edInt').value || 8))};
+  $('#edSave').disabled = true;
+  try {
+    await commit(d.ids.length > 1 ? 'schermen ' + d.ids.join(',') : 'scherm ' + d.ids[0], c => {
+      const valid = new Set(c.media.map(m => m.file));
+      d.ids.forEach(id => {
+        Object.assign(c.screens[id], {items: d.items.filter(f => valid.has(f)), interval: d.interval, fit: d.fit, bg: d.bg});
+        if (d.ids.length === 1 && d.name) c.screens[id].name = d.name;
+      });
+    });
+    toast(d.ids.length > 1 ? d.ids.length + ' schermen opgeslagen' : 'Opgeslagen');
+    if (d.ids.length > 1) selected.clear();
+    closeEditor(); renderScreens(); renderMedia();
+  } finally { $('#edSave').disabled = false; }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && ed) closeEditor(); });
+
+// ---------- Upload ----------
+const MAXDIM = 2560;
+const EXT = {'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'video/mp4': 'mp4', 'video/webm': 'webm'};
+async function prepare(file) {
+  let w = 0, h = 0;
+  if (!/^image\//.test(file.type)) return {file, w, h};
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
+  w = img.naturalWidth; h = img.naturalHeight;
+  if (file.type === 'image/gif') return {file, w, h};
+  const sc = Math.min(1, MAXDIM / Math.max(w, h));
+  if (sc >= 1 && file.size < 3e6) return {file, w, h};
+  const c = document.createElement('canvas');
+  c.width = Math.round(w * sc); c.height = Math.round(h * sc);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  const png = file.type === 'image/png';
+  const blob = await new Promise(r => c.toBlob(r, png ? 'image/png' : 'image/jpeg', 0.88));
+  if (!blob || blob.size >= file.size) return {file, w, h};
+  return {file: new File([blob], file.name, {type: blob.type}), w: c.width, h: c.height};
+}
+const toB64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
+
+function uploadAll(files) {
+  files = [...files].filter(f => {
+    if (!EXT[f.type]) { toast(f.name + ': alleen JPG, PNG, WEBP, GIF, MP4 of WEBM', true); return false; }
+    if (f.size > MAX_MB * 1048576) { toast(f.name + ': groter dan ' + MAX_MB + ' MB', true); return false; }
+    return true;
+  });
+  if (!files.length) return;
+  guarded('Uploaden', async () => {
+    const st = $('#upStatus'), blobs = [], entries = [];
+    try {
+      for (let i = 0; i < files.length; i++) {
+        st.textContent = `Uploaden ${i + 1}/${files.length}: ${files[i].name}…`;
+        const p = await prepare(files[i]);
+        const ext = EXT[p.file.type] || EXT[files[i].type];
+        const name = new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 10) + '.' + ext;
+        const b = await gh('/git/blobs', {method: 'POST', body: JSON.stringify({content: await toB64(p.file), encoding: 'base64'})});
+        blobs.push({path: DIR + '/media/' + name, sha: b.sha});
+        entries.push({file: name, name: files[i].name.slice(0, 80), type: p.file.type.startsWith('video') ? 'video' : 'image', w: p.w, h: p.h, size: p.file.size, added: Date.now()});
+        localPreview[name] = URL.createObjectURL(p.file);
+      }
+      st.textContent = 'Opslaan op GitHub…';
+      await commit('upload ' + entries.map(e => e.name).join(', ').slice(0, 60), c => { c.media.push(...entries); }, blobs);
+      toast(entries.length + ' bestand' + (entries.length > 1 ? 'en' : '') + ' geüpload');
+      renderMedia(); if (ed) renderEditor();
+    } finally { st.textContent = ''; }
+  });
+}
+$('#upBtn').onclick = () => $('#file').click();
+$('#file').onchange = e => { uploadAll(e.target.files); e.target.value = ''; };
+const drop = $('#drop');
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => uploadAll(e.dataTransfer.files));
+drop.addEventListener('click', e => { if (e.target === drop) $('#file').click(); });
+
+// Start
+if (TOKEN) login(TOKEN); else showLogin();
+setInterval(() => { if (C && !ed && !busy && !document.hidden && !pendingRev) load(); }, 60000);
+</script>
+</body>
+</html>

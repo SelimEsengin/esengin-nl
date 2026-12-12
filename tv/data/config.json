@@ -1,0 +1,113 @@
+{
+ "count": 15,
+ "rev": "init",
+ "screens": {
+  "1": {
+   "name": "Scherm 1",
+   "items": [],
+   "interval": 8,
+   "fit": "contain",
+   "bg": "#000000"
+  },
+  "2": {
+   "name": "Scherm 2",
+   "items": [],
+   "interval": 8,
+   "fit": "contain",
+   "bg": "#000000"
+  },
+  "3": {
+   "name": "Scherm 3",
+   "items": [],
+   "interval": 8,
+   "fit": "contain",
+   "bg": "#000000"
+  },
+  "4": {
+   "name": "Scherm 4",
+   "items": [],
+   "interval": 8,
+   "fit": "contain",
+   "bg": "#000000"
+  },
+  "5": {
+   "name": "Scherm 5",
+   "items": [],
+   "interval": 8,
+   "fit": "contain",
+   "bg": "#000000"
+  },
+  "6": {
+   "name": "Scherm 6",
+   "items": [],
+   "interval": 8,
+   "fit": "contain",
+   "bg": "#000000"
+  },
+  "7": {
+   "name": "Scherm 7",
+   "items": [],
+   "interval": 8,
+   "fit": "contain",
+   "bg": "#000000"
+  },
+  "8": {
+   "name": "Scherm 8",
+   "items": [],
+   "interval": 8,
+   "fit": "contain",
+   "bg": "#000000"
+  },
+  "9": {
+   "name": "Scherm 9",
+   "items": [],
+   "interval": 8,
+   "fit": "contain",
+   "bg": "#000000"
+  },
+  "10": {
+   "name": "Scherm 10",
+   "items": [],
+   "interval": 8,
+   "fit": "contain",
+   "bg": "#000000"
+  },
+  "11": {
+   "name": "Scherm 11",
+   "items": [],
+   "interval": 8,
+   "fit": "contain",
+   "bg": "#000000"
+  },
+  "12": {
+   "name": "Scherm 12",
+   "items": [],
+   "interval": 8,
+   "fit": "contain",
+   "bg": "#000000"
+  },
+  "13": {
+   "name": "Scherm 13",
+   "items": [],
+   "interval": 8,
+   "fit": "contain",
+   "bg": "#000000"
+  },
+  "14": {
+   "name": "Scherm 14",
+   "items": [],
+   "interval": 8,
+   "fit": "contain",
+   "bg": "#000000"
+  },
+  "15": {
+   "name": "Scherm 15",
+   "items": [],
+   "interval": 8,
+   "fit": "contain",
+   "bg": "#000000"
+  }
+ },
+ "media": [],
+ "identify": {}
+}
