@@ -1,6 +1,6 @@
 {
  "count": 15,
- "rev": "mxkh79xfcubo",
+ "rev": "mxkh7okeg89s",
  "screens": {
   "1": {
    "name": "Stand A1.0",
@@ -89,7 +89,7 @@
    "bg": "#000000"
   },
   "13": {
-   "name": "Scherm 13",
+   "name": "Stand C2.0",
    "items": [],
    "interval": 8,
    "fit": "contain",
