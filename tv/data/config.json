@@ -1,6 +1,6 @@
 {
  "count": 15,
- "rev": "mxkqlqsmnuhz",
+ "rev": "mxkqlwhgv3xt",
  "screens": {
   "1": {
    "name": "Stand A1.0",
@@ -111,15 +111,6 @@
   }
  },
  "media": [
-  {
-   "file": "261212-9vt5rue3.png",
-   "name": "IMG_7195.png",
-   "type": "image",
-   "w": 1179,
-   "h": 2556,
-   "size": 457257,
-   "added": 1797076802441
-  },
   {
    "file": "261212-nrpm8une.mp4",
    "name": "IMG_7302.mp4",
