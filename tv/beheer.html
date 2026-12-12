@@ -101,6 +101,33 @@ h2 .sp{flex:1}
 @keyframes sp{to{transform:rotate(360deg)}}
 body.busy{cursor:progress}
 .login a{color:var(--acc)}
+.top{position:sticky;top:0;z-index:5}
+.top header{position:static}
+.pub{display:none;background:#fff7ed;border-bottom:1px solid #fed7aa;padding:10px 16px;align-items:center;gap:10px}
+.pub.show{display:flex}
+.pub .txt{flex:1;min-width:0;font-size:14px;color:#9a3412}
+.pub .txt small{display:block;color:#c2410c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chg{display:inline-block;width:8px;height:8px;border-radius:50%;background:#f97316;margin-right:2px}
+.tabs{max-width:320px;margin:4px 0 0}
+/* Plattegrond */
+.planwrap{background:#fff;border-radius:var(--r);border:1px solid var(--line);padding:8px}
+.plan{position:relative;width:100%;aspect-ratio:1008/718;container-type:inline-size;background:#fbfaf8;border:2px solid #d6d3d1;border-radius:10px}
+.st{position:absolute;box-sizing:border-box;border:2px solid #c9b48a;background:#fffdf7;border-radius:3px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;padding:0}
+.st.has{border-color:var(--acc)}
+.st.none{cursor:default;opacity:.65}
+.st .lb{display:flex;align-items:center;gap:4px;padding:1px 3px;font-size:clamp(8px,1.25cqw,12px);font-weight:700;background:rgba(255,255,255,.92);z-index:1;white-space:nowrap}
+.st .tv{position:absolute;left:3px;bottom:3px;background:var(--acc);color:#fff;border-radius:5px;padding:0 4px;font-size:clamp(8px,1.2cqw,11px);font-weight:700;z-index:1}
+.st .lb .lk{margin-left:auto;border:0;background:transparent;font-size:12px;padding:0 2px;line-height:1}
+.st .pv{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.st .pv img,.st .pv video{width:100%;height:100%;object-fit:contain}
+.st .pv .e{font-size:clamp(7px,1.1cqw,11px);color:var(--mute);text-align:center;padding:2px}
+.st .cnt{position:absolute;right:3px;bottom:3px;background:rgba(0,0,0,.7);color:#fff;font-size:clamp(8px,1.1cqw,11px);border-radius:8px;padding:0 5px}
+.st .cdot{position:absolute;right:4px;top:4px;z-index:2;width:9px;height:9px;border-radius:50%;background:#f97316;box-shadow:0 0 0 2px #fff}
+@container (max-width:600px){.st .lb .lk,.st .tv .w{display:none}}
+.st .tv{white-space:nowrap}
+.hatch{position:absolute;background:repeating-linear-gradient(45deg,#eee 0 4px,#ddd 4px 8px);border:1px solid #bbb}
+.unplaced{margin-top:10px;font-size:14px;color:var(--mute);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ph{display:flex;align-items:center;justify-content:center;width:100%;height:100%;color:#9ca3af;font-size:11px;text-align:center}
 </style>
 </head>
 <body>
@@ -123,11 +150,20 @@ body.busy{cursor:progress}
 </div>
 
 <div id="app" style="display:none">
-<header><h1>📺 TV-beheer</h1><a href="index.html?kies" target="_blank">Schermkiezer</a><a href="#" id="logout">Uitloggen</a></header>
+<div class="top"><header><h1>📺 TV-beheer</h1><a href="index.html?kies" target="_blank">Schermkiezer</a><a href="#" id="logout">Uitloggen</a></header>
+<div class="pub" id="pub"><div class="txt"><b id="pubN"></b><small id="pubList"></small></div><button class="btn sm" id="pubDiscard">Weggooien</button><button class="btn sm pri" id="pubBtn">Publiceren</button></div></div>
 <main>
   <div id="live" class="live"></div>
-  <h2>Schermen <span class="sp"></span><button class="btn sm" id="selAll">Alles selecteren</button></h2>
-  <div class="grid" id="screens"></div>
+  <div class="seg tabs" id="tabs"><button data-tab="list">Lijst</button><button data-tab="plan">Plattegrond</button></div>
+  <section id="viewList">
+    <h2>Schermen <span class="sp"></span><button class="btn sm" id="selAll">Alles selecteren</button></h2>
+    <div class="grid" id="screens"></div>
+  </section>
+  <section id="viewPlan" style="display:none">
+    <h2>Plattegrond <span class="sp"></span><span style="text-transform:none;letter-spacing:0;font-size:12px">Tik op een stand om de tv te bewerken</span></h2>
+    <div class="planwrap"><div class="plan" id="plan"></div></div>
+    <div class="unplaced" id="unplaced"></div>
+  </section>
 
   <h2>Mediabibliotheek <span class="sp"></span><button class="btn sm pri" id="upBtn">+ Uploaden</button></h2>
   <div class="drop" id="drop">Sleep foto's of video's hierheen, of tik op <b>+ Uploaden</b>.<br><small>JPG, PNG, WEBP, GIF, MP4. Grote foto's worden automatisch verkleind. Alles wat je uploadt is openbaar (net als de rest van je site).</small><div id="upStatus"></div></div>
@@ -138,7 +174,7 @@ body.busy{cursor:progress}
 <div class="bar" id="bar"><span id="barTxt"></span><button class="btn" id="barClear">Wissen</button><button class="btn pri" id="barEdit">Inhoud instellen</button></div>
 
 <div class="ov" id="ov"><div class="sheet">
-  <h3 id="edTitle"></h3><div class="sub" id="edSub"></div>
+  <h3 id="edTitle"></h3><div class="sub"><span id="edSub"></span> <button class="btn sm" id="edLink">Link kopiëren</button></div>
   <div class="f" id="edNameF"><label>Naam (bijv. kraamnummer of bedrijf)</label><input type="text" id="edName" maxlength="60"></div>
   <div class="f"><label>Wat staat er op het scherm (in volgorde)</label><div class="sel-list" id="edList"></div></div>
   <div class="f"><label>Toevoegen uit bibliotheek — tik om toe te voegen</label><div class="pick" id="edPick"></div></div>
@@ -163,7 +199,12 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const RAW = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${DIR}/media/`;
 const SITE = location.origin + location.pathname.replace(/[^/]*$/, '');
 let TOKEN = localStorage.getItem('tv_gh_token') || '';
-let C = null, selected = new Set(), ed = null, busy = false, pendingRev = null;
+let C = null, REMOTE = null, selected = new Set(), ed = null, busy = false, pendingRev = null;
+let VIEW = localStorage.getItem('tv_view') || 'list';
+const clone = o => JSON.parse(JSON.stringify(o));
+// Concept: wijzigingen die nog niet gepubliceerd zijn (blijven bewaard op dit apparaat)
+let DRAFT = (() => { try { const d = JSON.parse(localStorage.getItem('tv_draft') || ''); if (d && Array.isArray(d.ops)) return {ops: d.ops, blobs: d.blobs || {}}; } catch {} return {ops: [], blobs: {}}; })();
+const saveDraft = () => localStorage.setItem('tv_draft', JSON.stringify(DRAFT));
 const localPreview = {};
 
 function toast(msg, err) {
@@ -209,10 +250,12 @@ async function fetchState() {
 }
 
 // Eén commit met config-wijziging + eventuele nieuwe/te verwijderen bestanden
-async function commit(message, mutate, newBlobs = [], deletePaths = []) {
+async function commit(message, mutate, filesFn) {
   for (let attempt = 0; attempt < 3; attempt++) {
     const {sha, cfg} = await fetchState();
+    const before = clone(cfg);
     mutate(cfg);
+    const {blobs: newBlobs, deletes: deletePaths} = filesFn ? filesFn(before, cfg) : {blobs: [], deletes: []};
     cfg.rev = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const cfgBlob = await gh('/git/blobs', {method: 'POST', body: JSON.stringify({content: JSON.stringify(cfg, null, 1), encoding: 'utf-8'})});
     const base = await gh('/git/commits/' + sha);
@@ -223,7 +266,7 @@ async function commit(message, mutate, newBlobs = [], deletePaths = []) {
     const c = await gh('/git/commits', {method: 'POST', body: JSON.stringify({message: 'TV: ' + message, tree: t.sha, parents: [sha]})});
     try {
       await gh('/git/refs/heads/' + BRANCH, {method: 'PATCH', body: JSON.stringify({sha: c.sha, force: false})});
-      C = cfg; pendingRev = cfg.rev; watchLive();
+      REMOTE = cfg; rebuild(); pendingRev = cfg.rev; watchLive();
       return cfg;
     } catch (e) { if (e.status !== 422 || attempt === 2) throw e; }
   }
@@ -279,17 +322,124 @@ $('#logout').onclick = e => { e.preventDefault(); if (confirm('Uitloggen? De tok
 async function load() {
   let n;
   try { n = (await fetchState()).cfg; } catch (e) { toast(e.message, true); return; }
-  if (C && C.rev && n.rev === C.rev) return;
-  C = n; renderScreens(); renderMedia();
+  if (REMOTE && REMOTE.rev && n.rev === REMOTE.rev) return;
+  REMOTE = n; rebuild(); renderAll();
+}
+function applyOp(c, op) {
+  if (op.t === 'screen') {
+    const valid = new Set(c.media.map(m => m.file));
+    op.ids.forEach(id => {
+      const sc = c.screens[id]; if (!sc) return;
+      Object.assign(sc, {items: op.items.filter(f => valid.has(f)), interval: op.interval, fit: op.fit, bg: op.bg});
+      if (op.ids.length === 1 && op.name) sc.name = op.name;
+    });
+  } else if (op.t === 'add') {
+    op.entries.forEach(e => { if (!c.media.some(m => m.file === e.file)) c.media.push(e); });
+  } else if (op.t === 'del') {
+    c.media = c.media.filter(m => m.file !== op.file);
+    Object.values(c.screens).forEach(sc => sc.items = sc.items.filter(f => f !== op.file));
+  }
+}
+function rebuild() { C = clone(REMOTE); DRAFT.ops.forEach(op => applyOp(C, op)); }
+function addOp(op, label) { op.label = label; DRAFT.ops.push(op); saveDraft(); rebuild(); renderAll(); }
+const changed = id => REMOTE && JSON.stringify(C.screens[id]) !== JSON.stringify(REMOTE.screens[id]);
+function renderAll() { renderScreens(); renderMedia(); renderPlan(); renderPub(); if (ed) renderEditor(); }
+function renderPub() {
+  const n = DRAFT.ops.length;
+  $('#pub').classList.toggle('show', n > 0);
+  $('#pubN').textContent = n + ' wijziging' + (n === 1 ? '' : 'en') + ' nog niet live';
+  $('#pubList').textContent = [...new Set(DRAFT.ops.map(o => o.label))].join(' · ');
+}
+async function publish() {
+  if (!DRAFT.ops.length) return;
+  const labels = [...new Set(DRAFT.ops.map(o => o.label))];
+  const msg = labels.slice(0, 4).join(', ') + (labels.length > 4 ? ` (+${labels.length - 4})` : '');
+  await commit(msg, c => DRAFT.ops.forEach(op => applyOp(c, op)), (before, after) => {
+    const had = new Set(before.media.map(m => m.file)), has = new Set(after.media.map(m => m.file));
+    const blobs = [], deletes = [];
+    has.forEach(f => {
+      if (had.has(f)) return;
+      if (!DRAFT.blobs[f]) throw new Error('Upload van ' + f + ' ontbreekt. Verwijder het bestand en upload opnieuw.');
+      blobs.push({path: DIR + '/media/' + f, sha: DRAFT.blobs[f]});
+    });
+    had.forEach(f => { if (!has.has(f)) deletes.push(DIR + '/media/' + f); });
+    return {blobs, deletes};
+  });
+  DRAFT = {ops: [], blobs: {}}; saveDraft();
+  renderAll();
+  toast('Gepubliceerd');
+}
+$('#pubBtn').onclick = () => guarded('Publiceren', publish);
+$('#pubDiscard').onclick = () => {
+  if (!confirm('Alle wijzigingen die nog niet live staan weggooien?')) return;
+  DRAFT = {ops: [], blobs: {}}; saveDraft(); rebuild(); renderAll(); toast('Wijzigingen weggegooid');
+};
+window.addEventListener('beforeunload', e => { if (busy) { e.preventDefault(); e.returnValue = ''; } });
+
+// ---------- Tabs ----------
+function setView(v) {
+  VIEW = v; localStorage.setItem('tv_view', v);
+  $('#viewList').style.display = v === 'list' ? '' : 'none';
+  $('#viewPlan').style.display = v === 'plan' ? '' : 'none';
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === v));
+}
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setView(b.dataset.tab); });
+setView(VIEW);
+
+// ---------- Plattegrond (eigen natekening, maten in px van 1008 x 718) ----------
+const STANDS = [
+  {id: 'C5.0', x: 405, y: 3, w: 97, h: 102}, {id: 'C6.0', x: 504, y: 3, w: 113, h: 102},
+  {id: 'B5.0', x: 620, y: 3, w: 141, h: 102}, {id: 'A6.0', x: 763, y: 3, w: 114, h: 102},
+  {id: 'A5.0', x: 880, y: 3, w: 125, h: 102},
+  {id: 'C4.0', x: 405, y: 108, w: 97, h: 147}, {id: 'C3.0', x: 405, y: 258, w: 97, h: 98},
+  {id: 'B4.0', x: 620, y: 108, w: 141, h: 150}, {id: 'B3.0', x: 620, y: 260, w: 141, h: 150},
+  {id: 'B2.0', x: 620, y: 413, w: 141, h: 150},
+  {id: 'A4.0', x: 880, y: 108, w: 125, h: 150}, {id: 'A3.0', x: 880, y: 260, w: 125, h: 150},
+  {id: 'A2.0', x: 880, y: 413, w: 125, h: 150}, {id: 'A1.0', x: 880, y: 566, w: 125, h: 149},
+  {id: 'C2.0', x: 61, y: 358, w: 441, h: 207},
+];
+const PW = 1008, PH = 718;
+const normStand = s => s.toUpperCase().replace(/STAND/g, '').replace(/\s+/g, '').replace(/(\d)\.0\b/g, '$1');
+function tvsForStand(sid) {
+  const key = normStand(sid);
+  return ids().filter(id => normStand(C.screens[id].name).split(/[-,+&\/]|EN/).map(x => x.replace(/[^A-Z0-9.]/g, '')).includes(key));
+}
+function renderPlan() {
+  if (!C) return;
+  const map = mediaMap(), placed = new Set();
+  const pct = (v, t) => (v / t * 100).toFixed(3) + '%';
+  let html = `<div class="hatch" style="left:${pct(61, PW)};top:${pct(456, PH)};width:${pct(66, PW)};height:${pct(109, PH)}" title="1,66 x 2,77"></div>`;
+  html += STANDS.map(st => {
+    const tvs = tvsForStand(st.id); tvs.forEach(t => placed.add(t));
+    const pos = `left:${pct(st.x, PW)};top:${pct(st.y, PH)};width:${pct(st.w, PW)};height:${pct(st.h, PH)}`;
+    if (!tvs.length) return `<div class="st none" style="${pos}"><div class="lb">${st.id}</div><div class="pv"><span class="e">geen tv</span></div></div>`;
+    const id = tvs[0], sc = C.screens[id], first = map[sc.items[0]];
+    const extra = tvs.length > 1 ? ' +' + tvs.slice(1).join(',') : '';
+    return `<div class="st has" style="${pos};background:${esc(sc.bg)}" data-edit="${id}" title="${esc(sc.name)}">
+      <div class="lb">${st.id}<button class="lk" data-link="${id}" title="Link kopiëren">🔗</button></div><span class="tv"><span class="w">TV </span>${id}${extra}</span>
+      <div class="pv">${first ? thumb(first) : '<span class="e">leeg</span>'}</div>
+      ${sc.items.length > 1 ? `<span class="cnt">${sc.items.length}×</span>` : ''}${changed(id) ? '<span class="cdot" title="Nog niet gepubliceerd"></span>' : ''}</div>`;
+  }).join('');
+  $('#plan').innerHTML = html;
+  const rest = ids().filter(id => !placed.has(id));
+  $('#unplaced').innerHTML = rest.length ? 'Niet op de plattegrond:' + rest.map(id =>
+    `<button class="btn sm" data-edit="${id}">TV ${id} · ${esc(C.screens[id].name)}</button>`).join('') +
+    '<span style="width:100%;font-size:12px">Tip: geef een tv een standnummer als naam (bijv. "Stand A5.0") om hem op de plattegrond te zetten.</span>' : '';
 }
 const mediaMap = () => Object.fromEntries(C.media.map(m => [m.file, m]));
 function thumb(m) {
   if (!m) return '';
   const src = localPreview[m.file] || ('media/' + encodeURIComponent(m.file));
-  const fb = `this.onerror=null;this.src='${RAW + encodeURIComponent(m.file)}'`;
+  const fb = `thumbErr(this,'${encodeURIComponent(m.file)}')`;
   return m.type === 'video'
     ? `<video src="${esc(src)}#t=0.5" muted preload="metadata" playsinline onerror="${fb}"></video>`
     : `<img src="${esc(src)}" loading="lazy" alt="" onerror="${fb}">`;
+}
+function thumbErr(el, f) {
+  if (!el.dataset.r) { el.dataset.r = 1; el.src = RAW + f; return; }
+  el.onerror = null;
+  const s = document.createElement('span'); s.className = 'ph'; s.textContent = 'Nog niet gepubliceerd';
+  el.replaceWith(s);
 }
 function describe(sc) {
   const n = sc.items.length;
@@ -309,7 +459,7 @@ function renderScreens() {
       <div class="prev" style="background:${esc(sc.bg)}">${shown || '<span class="none">Geen inhoud</span>'}${more}
         <span class="num">${id}</span><label class="chk"><input type="checkbox" data-sel="${id}" ${selected.has(id) ? 'checked' : ''}></label></div>
       <div class="body"><div class="name">${esc(sc.name)}</div>
-        <div class="meta">${describe(sc)}</div>
+        <div class="meta">${changed(id) ? '<span class="chg"></span>Niet gepubliceerd · ' : ''}${describe(sc)}</div>
         <div class="row"><button class="btn sm pri" data-edit="${id}">Bewerken</button>
           <button class="btn sm" data-ident="${id}" title="Toon het nummer groot op deze tv">Identificeer</button>
           <button class="btn sm" data-link="${id}">Link</button></div>
@@ -341,17 +491,19 @@ async function guarded(label, fn) {
 }
 
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-edit],[data-ident],[data-link],[data-del],[data-sel]');
+  if (e.target.closest('#ov')) return;
+  const t = e.target.closest('[data-link],[data-edit],[data-ident],[data-del],[data-sel]');
   if (!t || !C) return;
   if (t.dataset.sel) {
     const id = +t.dataset.sel; t.checked ? selected.add(id) : selected.delete(id);
     t.closest('.card').classList.toggle('sel', t.checked); updateBar(); return;
   }
-  if (t.dataset.edit) openEditor([+t.dataset.edit]);
+  if (t.dataset.link) { e.stopPropagation(); }
+  else if (t.dataset.edit) openEditor([+t.dataset.edit]);
   if (t.dataset.ident) guarded('Identificeren', async () => {
     const id = t.dataset.ident;
     await commit('identificeer scherm ' + id, c => { c.identify = {[id]: Date.now()}; });
-    toast('Scherm ' + id + ' toont zijn nummer zodra het live staat');
+    toast('Scherm ' + id + ' toont zijn nummer zodra het live staat (wordt direct gepubliceerd)');
   });
   if (t.dataset.link) {
     const url = SITE + '?' + t.dataset.link;
@@ -360,13 +512,9 @@ document.addEventListener('click', e => {
   if (t.dataset.del) {
     const m = C.media.find(x => x.file === t.dataset.del);
     if (!confirm(`"${m.name}" verwijderen?\nAls het op een scherm staat, verdwijnt het daar ook.`)) return;
-    guarded('Verwijderen', async () => {
-      await commit('verwijder ' + m.name, c => {
-        c.media = c.media.filter(x => x.file !== m.file);
-        Object.values(c.screens).forEach(sc => sc.items = sc.items.filter(f => f !== m.file));
-      }, [], [DIR + '/media/' + m.file]);
-      toast('Verwijderd'); renderScreens(); renderMedia();
-    });
+    if (DRAFT.blobs[m.file]) delete DRAFT.blobs[m.file];
+    addOp({t: 'del', file: m.file}, 'verwijder ' + m.name);
+    toast('Verwijderd — tik op Publiceren om het live te zetten');
   }
 });
 $('#selAll').onclick = () => { if (selected.size === C.count) selected.clear(); else ids().forEach(i => selected.add(i)); renderScreens(); };
@@ -381,6 +529,7 @@ function openEditor(list) {
   $('#edTitle').textContent = multi ? list.length + ' schermen tegelijk' : 'Scherm ' + list[0];
   $('#edSub').textContent = multi ? 'Wordt toegepast op: ' + list.join(', ') + '. Begint met de inhoud van scherm ' + list[0] + '.' : SITE.replace(/^https?:\/\//, '') + '?' + list[0];
   $('#edNameF').style.display = multi ? 'none' : '';
+  $('#edLink').style.display = multi ? 'none' : '';
   $('#edName').value = first.name;
   $('#edInt').value = ed.interval; $('#edBg').value = ed.bg;
   renderEditor();
@@ -413,23 +562,16 @@ $('#ov').addEventListener('click', e => {
 });
 $('#edBg').oninput = e => ed.bg = e.target.value;
 $('#edCancel').onclick = closeEditor;
+$('#edLink').onclick = () => { const url = SITE + '?' + ed.ids[0]; navigator.clipboard.writeText(url).then(() => toast('Link gekopieerd: ' + url), () => prompt('Link voor deze tv:', url)); };
 $('#edClear').onclick = () => { ed.items = []; renderEditor(); };
-$('#edSave').onclick = () => guarded('Opslaan', async () => {
+$('#edSave').onclick = () => {
   const d = {...ed, name: $('#edName').value.trim().slice(0, 60), interval: Math.max(2, Math.min(3600, +$('#edInt').value || 8))};
-  $('#edSave').disabled = true;
-  try {
-    await commit(d.ids.length > 1 ? 'schermen ' + d.ids.join(',') : 'scherm ' + d.ids[0], c => {
-      const valid = new Set(c.media.map(m => m.file));
-      d.ids.forEach(id => {
-        Object.assign(c.screens[id], {items: d.items.filter(f => valid.has(f)), interval: d.interval, fit: d.fit, bg: d.bg});
-        if (d.ids.length === 1 && d.name) c.screens[id].name = d.name;
-      });
-    });
-    toast(d.ids.length > 1 ? d.ids.length + ' schermen opgeslagen' : 'Opgeslagen');
-    if (d.ids.length > 1) selected.clear();
-    closeEditor(); renderScreens(); renderMedia();
-  } finally { $('#edSave').disabled = false; }
-});
+  addOp({t: 'screen', ids: d.ids, items: d.items, interval: d.interval, fit: d.fit, bg: d.bg, name: d.ids.length === 1 ? d.name : ''},
+    d.ids.length > 1 ? 'tv ' + d.ids.join(',') : 'tv ' + d.ids[0]);
+  if (d.ids.length > 1) selected.clear();
+  closeEditor(); renderAll();
+  toast('Opgeslagen als concept — tik op Publiceren om het live te zetten');
+};
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && ed) closeEditor(); });
 
 // ---------- Upload ----------
@@ -461,7 +603,7 @@ function uploadAll(files) {
   });
   if (!files.length) return;
   guarded('Uploaden', async () => {
-    const st = $('#upStatus'), blobs = [], entries = [];
+    const st = $('#upStatus'), entries = [];
     try {
       for (let i = 0; i < files.length; i++) {
         st.textContent = `Uploaden ${i + 1}/${files.length}: ${files[i].name}…`;
@@ -469,15 +611,17 @@ function uploadAll(files) {
         const ext = EXT[p.file.type] || EXT[files[i].type];
         const name = new Date().toISOString().slice(2, 10).replace(/-/g, '') + '-' + Math.random().toString(36).slice(2, 10) + '.' + ext;
         const b = await gh('/git/blobs', {method: 'POST', body: JSON.stringify({content: await toB64(p.file), encoding: 'base64'})});
-        blobs.push({path: DIR + '/media/' + name, sha: b.sha});
+        DRAFT.blobs[name] = b.sha; saveDraft();
         entries.push({file: name, name: files[i].name.slice(0, 80), type: p.file.type.startsWith('video') ? 'video' : 'image', w: p.w, h: p.h, size: p.file.size, added: Date.now()});
         localPreview[name] = URL.createObjectURL(p.file);
       }
-      st.textContent = 'Opslaan op GitHub…';
-      await commit('upload ' + entries.map(e => e.name).join(', ').slice(0, 60), c => { c.media.push(...entries); }, blobs);
-      toast(entries.length + ' bestand' + (entries.length > 1 ? 'en' : '') + ' geüpload');
-      renderMedia(); if (ed) renderEditor();
-    } finally { st.textContent = ''; }
+    } finally {
+      st.textContent = '';
+      if (entries.length) {
+        addOp({t: 'add', entries}, 'upload ' + entries.map(e => e.name).join(', ').slice(0, 50));
+        toast(entries.length + ' bestand' + (entries.length > 1 ? 'en' : '') + ' klaar — tik op Publiceren om het live te zetten');
+      }
+    }
   });
 }
 $('#upBtn').onclick = () => $('#file').click();
@@ -490,7 +634,7 @@ drop.addEventListener('click', e => { if (e.target === drop) $('#file').click();
 
 // Start
 if (TOKEN) login(TOKEN); else showLogin();
-setInterval(() => { if (C && !ed && !busy && !document.hidden && !pendingRev) load(); }, 60000);
+setInterval(() => { if (REMOTE && !ed && !busy && !document.hidden && !pendingRev) load(); }, 60000);
 </script>
 </body>
 </html>
