@@ -155,6 +155,7 @@ body.busy{cursor:progress}
 const OWNER = 'SelimEsengin', REPO = 'esengin-nl', BRANCH = 'main', DIR = 'tv';
 const CONFIG_PATH = DIR + '/data/config.json';
 const MAX_MB = 50;
+const NO_WRITE = 'Deze token mag niet schrijven. Ga naar github.com/settings/personal-access-tokens, open je token, zet bij Permissions → Contents op "Read and write" en controleer dat esengin-nl bij Repository access staat. Log daarna opnieuw in.';
 // ========================
 
 const $ = s => document.querySelector(s);
@@ -179,7 +180,11 @@ async function gh(path, opts = {}) {
   });
   if (r.status === 401) { logout('Token ongeldig of verlopen. Log opnieuw in.'); throw new Error('Niet ingelogd'); }
   const j = r.status === 204 ? {} : await r.json().catch(() => ({}));
-  if (!r.ok) { const e = new Error(j.message || ('GitHub-fout ' + r.status)); e.status = r.status; throw e; }
+  if (!r.ok) {
+    let msg = j.message || ('GitHub-fout ' + r.status);
+    if (r.status === 403 && /personal access token/i.test(msg)) msg = NO_WRITE;
+    const e = new Error(msg); e.status = r.status; throw e;
+  }
   return j;
 }
 const b64ToUtf8 = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g, '')), c => c.charCodeAt(0)));
@@ -254,7 +259,9 @@ async function login(token) {
   $('#loginErr').textContent = '';
   try {
     const repo = await gh('');
-    if (!repo.permissions || !repo.permissions.push) throw new Error('Deze token mag niet schrijven. Zet Contents op "Read and write".');
+    if (!repo.permissions || !repo.permissions.push) throw new Error(NO_WRITE);
+    // Echte schrijftest: een los blob aanmaken (verandert niets aan de site)
+    await gh('/git/blobs', {method: 'POST', body: JSON.stringify({content: 'tv-beheer schrijftest', encoding: 'utf-8'})});
     localStorage.setItem('tv_gh_token', TOKEN);
     $('#login').style.display = 'none'; $('#app').style.display = '';
     await load();
