@@ -1,6 +1,6 @@
 {
  "count": 15,
- "rev": "mxkgspioy211",
+ "rev": "mxkgt3247wiy",
  "screens": {
   "1": {
    "name": "Stand A1.0",
@@ -12,7 +12,7 @@
    "bg": "#000000"
   },
   "2": {
-   "name": "Stan",
+   "name": "Stand A02",
    "items": [],
    "interval": 8,
    "fit": "contain",
