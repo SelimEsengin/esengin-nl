@@ -1,11 +1,20 @@
 {
  "count": 15,
- "rev": "1a26ef9e46cjehz",
+ "rev": "mxlpnpyxekdj",
  "screens": {
   "1": {
    "name": "Stand A1.0",
    "items": [
-    "261212-4w2pcosh.mp4"
+    "demo-10-showroom.mp4",
+    "demo-09-zonwering.mp4",
+    "demo-08-beursdeal.mp4",
+    "demo-07-logo-animatie.mp4",
+    "demo-06-aannemer.jpg",
+    "demo-05-raamdecoratie.jpg",
+    "demo-04-zonwering.jpg",
+    "demo-03-beursdeal.jpg",
+    "demo-02-logo-nordwarm.jpg",
+    "demo-01-welkom.jpg"
    ],
    "interval": 8,
    "fit": "contain",
