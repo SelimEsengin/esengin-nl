@@ -1,6 +1,6 @@
 {
  "count": 15,
- "rev": "mxlpnpyxekdj",
+ "rev": "mxlpt56eozpj",
  "screens": {
   "1": {
    "name": "Stand A1.0",
@@ -16,7 +16,7 @@
     "demo-02-logo-nordwarm.jpg",
     "demo-01-welkom.jpg"
    ],
-   "interval": 8,
+   "interval": 30,
    "fit": "contain",
    "bg": "#000000"
   },
